@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"/>
+<title>F-OPS — Construction Field Operations</title>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<style> body { margin:0; } </style>
+</head>
+<body>
+<div id="root"></div>
+<noscript>This prototype needs JavaScript enabled.</noscript>
+<script type="text/babel" data-presets="react">
+const { useState, useRef, useMemo, useEffect } = React;
+
+const Svg = ({size=16, className="", children}) =>
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+       strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>{children}</svg>;
+const HardHat = (p) => <Svg {...p}><path d="M4 18h16"/><path d="M5 18v-3a7 7 0 0 1 14 0v3"/><path d="M10 6a2 2 0 0 1 4 0"/></Svg>;
+const ClipboardCheck = (p) => <Svg {...p}><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M9 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3"/><path d="m9 14 2 2 4-4"/></Svg>;
+const Truck = (p) => <Svg {...p}><path d="M10 17h4V5H2v12h2"/><path d="M14 9h4l4 4v4h-2"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="17.5" cy="17.5" r="1.5"/></Svg>;
+const FileText = (p) => <Svg {...p}><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2Z"/><path d="M9 13h6"/><path d="M9 17h6"/></Svg>;
+const Camera = (p) => <Svg {...p}><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3"/></Svg>;
+const BookLock = (p) => <Svg {...p}><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/><rect x="10" y="7" width="6" height="5" rx="1"/><path d="M11 7V6a1 1 0 0 1 2 0v1"/></Svg>;
+const BarChart3 = (p) => <Svg {...p}><path d="M3 3v18h18"/><path d="M8 17v-5"/><path d="M13 17V7"/><path d="M18 17v-8"/></Svg>;
+const MapPin = (p) => <Svg {...p}><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></Svg>;
+const Check = (p) => <Svg {...p}><path d="M20 6 9 17l-5-5"/></Svg>;
+const Lock = (p) => <Svg {...p}><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></Svg>;
+const ChevronRight = (p) => <Svg {...p}><path d="m9 18 6-6-6-6"/></Svg>;
+const Building2 = (p) => <Svg {...p}><path d="M6 22V4a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v18"/><path d="M6 12H4a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h2"/><path d="M15 9h2a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-2"/><path d="M9 7h2M9 11h2M9 15h2"/></Svg>;
+const ImageIcon = (p) => <Svg {...p}><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></Svg>;
+const CalendarDays = (p) => <Svg {...p}><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></Svg>;
+const ShieldCheck = (p) => <Svg {...p}><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1Z"/><path d="m9 12 2 2 4-4"/></Svg>;
+const AlertTriangle = (p) => <Svg {...p}><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></Svg>;
+const MessageSquare = (p) => <Svg {...p}><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></Svg>;
+const Send = (p) => <Svg {...p}><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7Z"/></Svg>;
+const Users = (p) => <Svg {...p}><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></Svg>;
+const Plus = (p) => <Svg {...p}><path d="M5 12h14M12 5v14"/></Svg>;
+const X = (p) => <Svg {...p}><path d="M18 6 6 18M6 6l12 12"/></Svg>;
+const Bell = (p) => <Svg {...p}><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></Svg>;
+
+/* ----------------------------- master data ----------------------------- */
+const SITES = [
+  { id: "s1", name: "Cabungan Bridge", project: "FRS Bridge — Balatan", lat: 13.3201, lng: 123.2310, radius: 200 },
+  { id: "s2", name: "Ferrer Residence", project: "Carolina, Naga City", lat: 13.6210, lng: 123.1820, radius: 150 },
+  { id: "s3", name: "Montenegro Bridge", project: "FRS Bridge — Balatan", lat: 13.3050, lng: 123.2495, radius: 200 },
+];
+const WORKERS = [
+  { id: "w1", name: "Mang Tonio", trade: "Foreman", siteId: "s1" },
+  { id: "w2", name: "Jun Reyes", trade: "Mason", siteId: "s1" },
+  { id: "w3", name: "Ariel Cruz", trade: "Steelman", siteId: "s1" },
+  { id: "w4", name: "Boy Santos", trade: "Laborer", siteId: "s1" },
+  { id: "w5", name: "Edgar Lim", trade: "Carpenter", siteId: "s2" },
+  { id: "w6", name: "Marlon Diaz", trade: "Mason", siteId: "s2" },
+  { id: "w7", name: "Nestor Go", trade: "Laborer", siteId: "s2" },
+];
+const BOQ = [
+  { id: "b1", siteId: "s1", item: "Structure Excavation", unit: "cu.m", contractQty: 850 },
+  { id: "b2", siteId: "s1", item: "Concrete, Class A", unit: "cu.m", contractQty: 420 },
+  { id: "b3", siteId: "s1", item: "Reinforcing Steel", unit: "kg", contractQty: 38000 },
+  { id: "b4", siteId: "s1", item: "Formworks", unit: "sq.m", contractQty: 1100 },
+  { id: "b5", siteId: "s2", item: "Masonry Works", unit: "sq.m", contractQty: 600 },
+  { id: "b6", siteId: "s2", item: "Plastering", unit: "sq.m", contractQty: 1200 },
+];
+const SUPPLIERS = ["Concrete Solutions Inc.", "Steel Center Camarines", "Naga Aggregates", "Bicol Hardware"];
+const UNITS = ["bags", "pcs", "tons", "cu.m", "sq.m", "kg", "L", "set"];
+
+/* ----------------------------- helpers ----------------------------- */
+const uid = () => Math.random().toString(36).slice(2, 9);
+const today = () => new Date().toISOString().slice(0, 10);
+const fmtTime = (iso) => new Date(iso).toLocaleString();
+
+function haversine(a, b, c, d) {
+  const R = 6371000, t = (x) => (x * Math.PI) / 180;
+  const dLat = t(c - a), dLng = t(d - b);
+  const x = Math.sin(dLat / 2) ** 2 + Math.cos(t(a)) * Math.cos(t(c)) * Math.sin(dLng / 2) ** 2;
+  return Math.round(R * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x)));
+}
+
+function getLocation(site) {
+  return new Promise((resolve) => {
+    const fb = () =>
+      resolve({
+        lat: site ? site.lat + (Math.random() - 0.5) * 0.0009 : 13.62,
+        lng: site ? site.lng + (Math.random() - 0.5) * 0.0009 : 123.18,
+        accuracy: 8 + Math.round(Math.random() * 10),
+        simulated: true,
+      });
+    if (typeof navigator === "undefined" || !navigator.geolocation) return fb();
+    let done = false;
+    const timer = setTimeout(() => { if (!done) { done = true; fb(); } }, 4000);
+    navigator.geolocation.getCurrentPosition(
+      (p) => { if (done) return; done = true; clearTimeout(timer);
+        resolve({ lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy || 10, simulated: false }); },
+      () => { if (done) return; done = true; clearTimeout(timer); fb(); },
+      { enableHighAccuracy: true, timeout: 3500 }
+    );
+  });
+}
+
+// Burns site, timestamp, GPS and a VERIFIED stamp into the image pixels.
+// Draws onto an existing canvas context whose image is already painted.
+function stamp(ctx, cw, ch, loc, site) {
+  const barH = Math.max(100, Math.round(ch * 0.17));
+  const grd = ctx.createLinearGradient(0, ch - barH, 0, ch);
+  grd.addColorStop(0, "rgba(15,23,42,0)");
+  grd.addColorStop(0.35, "rgba(15,23,42,0.80)");
+  grd.addColorStop(1, "rgba(15,23,42,0.90)");
+  ctx.fillStyle = grd;
+  ctx.fillRect(0, ch - barH, cw, barH);
+  ctx.fillStyle = "#f59e0b";
+  ctx.fillRect(0, ch - barH, cw, 4);
+
+  const now = new Date();
+  const pad = Math.round(cw * 0.028);
+  const fs = Math.max(15, Math.round(cw * 0.027));
+  const sm = Math.round(fs * 0.8);
+  ctx.textBaseline = "alphabetic";
+  ctx.textAlign = "start";
+  ctx.fillStyle = "#ffffff";
+  ctx.font = `bold ${fs}px Arial`;
+  let y = ch - barH + fs + pad * 0.35;
+  ctx.fillText(site ? site.name : "Site", pad, y);
+  ctx.font = `${sm}px Arial`;
+  ctx.fillStyle = "#cbd5e1";
+  [
+    site ? site.project : "",
+    now.toLocaleString(),
+    `GPS ${loc.lat.toFixed(5)}, ${loc.lng.toFixed(5)}  \u00B1${Math.round(loc.accuracy)}m${loc.simulated ? "  \u2022 simulated" : ""}`,
+  ].forEach((ln) => { y += sm * 1.35; ctx.fillText(ln, pad, y); });
+
+  ctx.font = `bold ${sm}px Arial`;
+  const tag = "\u2713 F-OPS VERIFIED";
+  const tw = ctx.measureText(tag).width;
+  ctx.fillStyle = "rgba(22,163,74,0.94)";
+  ctx.fillRect(cw - tw - pad * 2.2, pad * 0.7, tw + pad * 1.4, sm + pad * 0.9);
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(tag, cw - tw - pad * 1.5, pad * 0.7 + sm + pad * 0.25);
+  return now;
+}
+
+/* ----------------------------- UI atoms ----------------------------- */
+const Card = ({ children, className = "" }) => (
+  <div className={`bg-white rounded-xl border border-slate-200 shadow-sm ${className}`}>{children}</div>
+);
+const SectionLabel = ({ children }) => (
+  <div className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">{children}</div>
+);
+const Field = ({ label, children }) => (
+  <label className="block mb-3">
+    <span className="block text-sm font-medium text-slate-700 mb-1">{label}</span>
+    {children}
+  </label>
+);
+const inputCls =
+  "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-amber-400";
+const Btn = ({ children, onClick, variant = "primary", disabled, className = "", type = "button" }) => {
+  const styles = {
+    primary: "bg-amber-500 hover:bg-amber-600 text-slate-900 font-semibold",
+    ghost: "bg-white border border-slate-300 text-slate-700 hover:bg-slate-50",
+    dark: "bg-slate-900 hover:bg-slate-800 text-white font-semibold",
+  };
+  return (
+    <button type={type} onClick={onClick} disabled={disabled}
+      className={`rounded-lg px-4 py-2 text-sm transition-colors disabled:opacity-50 ${styles[variant]} ${className}`}>
+      {children}
+    </button>
+  );
+};
+const Mono = ({ children, className = "" }) => (
+  <span className={`font-mono text-slate-800 ${className}`}>{children}</span>
+);
+
+// F-OPS brand emblem (blue hexagon, hard hat, gold upward arrow)
+const Logo = ({ size = 36 }) => (
+  <svg width={size} height={size} viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M24 3 L42.2 13.5 L42.2 34.5 L24 45 L5.8 34.5 L5.8 13.5 Z" fill="#1f5fae" stroke="#143a6b" strokeWidth="2" strokeLinejoin="round" />
+    <path d="M14 29 Q14 19 24 19 Q34 19 34 29 Z" fill="#ffffff" />
+    <rect x="11" y="28" width="26" height="4.6" rx="2.3" fill="#ffffff" />
+    <path d="M12 34 Q21 31 30 19.5" stroke="#f5b301" strokeWidth="4.5" strokeLinecap="round" fill="none" />
+    <path d="M34 15 L27.5 16.6 L31.8 22 Z" fill="#f5b301" />
+  </svg>
+);
+
+// Real-time in-app camera: live video preview + shutter. No file attachment.
+function LiveCamera({ site, title, onCapture, onClose }) {
+  const videoRef = useRef(null);
+  const streamRef = useRef(null);
+  const [loc, setLoc] = useState(null);
+  const [err, setErr] = useState(false);
+  const [clock, setClock] = useState(new Date());
+
+  useEffect(() => {
+    let active = true;
+    getLocation(site).then((l) => { if (active) setLoc(l); });
+    const tick = setInterval(() => setClock(new Date()), 1000);
+    (async () => {
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("no camera");
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+        if (!active) { stream.getTracks().forEach((t) => t.stop()); return; }
+        streamRef.current = stream;
+        if (videoRef.current) { videoRef.current.srcObject = stream; videoRef.current.play().catch(() => {}); }
+      } catch (e) { if (active) setErr(true); }
+    })();
+    return () => {
+      active = false;
+      clearInterval(tick);
+      if (streamRef.current) streamRef.current.getTracks().forEach((t) => t.stop());
+    };
+  }, [site]);
+
+  const inside = loc && site ? haversine(loc.lat, loc.lng, site.lat, site.lng) <= site.radius : null;
+
+  const shoot = () => {
+    const v = videoRef.current;
+    const canvas = document.createElement("canvas");
+    const maxW = 1100;
+    if (v && v.videoWidth) {
+      const scale = Math.min(1, maxW / v.videoWidth);
+      canvas.width = Math.round(v.videoWidth * scale);
+      canvas.height = Math.round(v.videoHeight * scale);
+      canvas.getContext("2d").drawImage(v, 0, 0, canvas.width, canvas.height);
+    } else {
+      // environment without a camera (e.g. file:// preview): synthetic frame so the flow still demos
+      canvas.width = 800; canvas.height = 600;
+      const c = canvas.getContext("2d");
+      const g = c.createLinearGradient(0, 0, 0, 600);
+      g.addColorStop(0, "#334155"); g.addColorStop(1, "#0f172a");
+      c.fillStyle = g; c.fillRect(0, 0, 800, 600);
+      c.fillStyle = "#64748b"; c.textAlign = "center";
+      c.font = "bold 26px Arial"; c.fillText("SIMULATED FRAME", 400, 280);
+      c.font = "16px Arial"; c.fillText("camera needs https + permission", 400, 312);
+    }
+    const l = loc || { lat: site ? site.lat : 0, lng: site ? site.lng : 0, accuracy: 12, simulated: true };
+    const when = stamp(canvas.getContext("2d"), canvas.width, canvas.height, l, site);
+    onCapture({ dataUrl: canvas.toDataURL("image/jpeg", 0.85), lat: l.lat, lng: l.lng, accuracy: l.accuracy, simulated: l.simulated, time: when.toISOString() });
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black flex flex-col">
+      <div className="text-white px-4 py-3 flex items-center justify-between bg-black/70">
+        <div>
+          <div className="text-sm font-semibold">{title}</div>
+          <div className="text-[11px] text-slate-300 font-mono">{clock.toLocaleTimeString()}</div>
+        </div>
+        <button onClick={onClose} className="text-slate-200 text-sm px-3 py-1 rounded-md border border-slate-600">Cancel</button>
+      </div>
+
+      <div className="relative flex-1 bg-black flex items-center justify-center overflow-hidden">
+        <video ref={videoRef} playsInline muted className="max-h-full max-w-full object-contain" />
+        <div className="absolute top-3 left-3 right-3 flex justify-between items-start text-[11px] text-white pointer-events-none">
+          <span className="bg-black/55 px-2 py-1 rounded font-mono">
+            {loc ? `${loc.lat.toFixed(5)}, ${loc.lng.toFixed(5)}${loc.simulated ? " (sim)" : ""}` : "locating\u2026"}
+          </span>
+          {inside !== null && (
+            <span className={`px-2 py-1 rounded font-medium ${inside ? "bg-emerald-600" : "bg-rose-600"}`}>
+              {inside ? "inside geofence" : "outside geofence"}
+            </span>
+          )}
+        </div>
+        <div className="absolute top-3 left-1/2 -translate-x-1/2 flex items-center gap-1 text-[11px] text-white bg-rose-600/90 px-2 py-0.5 rounded-full pointer-events-none">
+          <span className="w-2 h-2 rounded-full bg-white animate-pulse" /> LIVE
+        </div>
+        {err && (
+          <div className="absolute bottom-24 left-4 right-4 text-center text-amber-300 text-xs">
+            Camera unavailable in this view (needs https + permission). The shutter captures a simulated frame so you can still see the flow.
+          </div>
+        )}
+      </div>
+
+      <div className="bg-black px-4 py-5 flex items-center justify-center">
+        <button onClick={shoot} aria-label="Capture"
+          className="w-16 h-16 rounded-full bg-white ring-4 ring-white/30 active:scale-95 transition-transform flex items-center justify-center">
+          <span className="w-12 h-12 rounded-full bg-white border-4 border-slate-900" />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function CaptureButton({ site, onPhoto, label = "Capture photo", title }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Btn variant="dark" onClick={() => setOpen(true)} className="inline-flex items-center gap-2">
+        <Camera size={16} /> {label}
+      </Btn>
+      {open && (
+        <LiveCamera site={site} title={title || label}
+          onClose={() => setOpen(false)}
+          onCapture={(p) => { setOpen(false); if (p) onPhoto(p); }} />
+      )}
+    </>
+  );
+}
+
+function Toast({ msg }) {
+  if (!msg) return null;
+  return (
+    <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-sm px-4 py-2 rounded-lg shadow-lg flex items-center gap-2">
+      <Check size={16} className="text-emerald-400" /> {msg}
+    </div>
+  );
+}
+
+function SiteSelect({ value, onChange }) {
+  return (
+    <Field label="Site">
+      <select className={inputCls} value={value} onChange={(e) => onChange(e.target.value)}>
+        {SITES.map((s) => <option key={s.id} value={s.id}>{s.name} — {s.project}</option>)}
+      </select>
+    </Field>
+  );
+}
+
+/* ----------------------------- Checker: Attendance ----------------------------- */
+const hhmm = (iso) => (iso ? new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "--:--");
+const workedHrs = (a, b) => {
+  if (!a || !b) return null;
+  const h = (new Date(b) - new Date(a)) / 3.6e6;
+  return h > 0 ? h.toFixed(1) : null;
+};
+
+function ClockBox({ label, who, time, photo, inside, onPhoto, site, disabled }) {
+  if (time) {
+    return (
+      <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1.5 w-full">
+        {photo ? (
+          <img src={photo} alt={label} className="h-9 w-9 rounded-md object-cover border border-slate-200" />
+        ) : (
+          <div className="h-9 w-9 rounded-md bg-slate-200 flex items-center justify-center"><ImageIcon size={14} className="text-slate-400" /></div>
+        )}
+        <div className="leading-tight">
+          <div className="text-[10px] uppercase tracking-wide text-slate-400">{label}</div>
+          <Mono className="text-sm font-semibold text-slate-800">{hhmm(time)}</Mono>
+        </div>
+        {inside === false && <AlertTriangle size={14} className="text-rose-500 ml-auto" title="Outside geofence" />}
+        {inside === true && <Check size={14} className="text-emerald-500 ml-auto" />}
+      </div>
+    );
+  }
+  if (disabled) {
+    return <div className="rounded-lg border border-dashed border-slate-200 px-2 py-2 text-center text-[11px] text-slate-400 w-full">{label}</div>;
+  }
+  return <CaptureButton site={site} label={label} title={`${label} — ${who}`} onPhoto={onPhoto} />;
+}
+
+function Attendance({ siteId, setSiteId, records, upsert, toast }) {
+  const roster = WORKERS.filter((w) => w.siteId === siteId);
+  const site = SITES.find((s) => s.id === siteId);
+  const todayStr = today();
+  const [session, setSession] = useState(new Date().getHours() < 13 ? "am" : "pm");
+  const recFor = (wid) => records.find((r) => r.workerId === wid && r.date === todayStr && r.siteId === siteId) || {};
+
+  const key = (sess, kind, suffix) => `${sess}${kind === "in" ? "In" : "Out"}${suffix}`; // amInTime, pmOutPhoto, ...
+
+  const clock = (w, sess, kind, p) => {
+    const inside = haversine(p.lat, p.lng, site.lat, site.lng) <= site.radius;
+    upsert(w, {
+      [key(sess, kind, "Time")]: p.time,
+      [key(sess, kind, "Photo")]: p.dataUrl,
+      [key(sess, kind, "Inside")]: inside,
+    });
+    toast(`${w.name} \u2014 ${sess.toUpperCase()} ${kind}${inside ? "" : " (outside geofence)"}`);
+  };
+
+  const totalHrs = (r) => {
+    const am = workedHrs(r.amInTime, r.amOutTime);
+    const pm = workedHrs(r.pmInTime, r.pmOutTime);
+    const t = (Number(am) || 0) + (Number(pm) || 0);
+    return t > 0 ? t.toFixed(1) : null;
+  };
+  const inCount = roster.filter((w) => recFor(w.id)[key(session, "in", "Time")]).length;
+  const outCount = roster.filter((w) => recFor(w.id)[key(session, "out", "Time")]).length;
+
+  return (
+    <div>
+      <SiteSelect value={siteId} onChange={setSiteId} />
+
+      {/* morning / afternoon switch */}
+      <div className="flex gap-1 mb-3 bg-slate-200 p-1 rounded-lg">
+        {[["am", "Morning"], ["pm", "Afternoon"]].map(([k, lbl]) => (
+          <button key={k} onClick={() => setSession(k)}
+            className={`flex-1 text-sm py-1.5 rounded-md transition-colors ${session === k ? "bg-white text-slate-900 font-semibold shadow-sm" : "text-slate-500"}`}>
+            {lbl}
+          </button>
+        ))}
+      </div>
+
+      <Card className="p-3 mb-3">
+        <div className="flex items-center justify-between">
+          <SectionLabel>{session === "am" ? "Morning" : "Afternoon"} — {todayStr}</SectionLabel>
+          <div className="flex gap-3 text-xs">
+            <span className="text-emerald-600 font-medium">{inCount} in</span>
+            <span className="text-slate-400">{outCount} out</span>
+          </div>
+        </div>
+        {roster.map((w) => {
+          const r = recFor(w.id);
+          const tHrs = totalHrs(r);
+          const inT = r[key(session, "in", "Time")];
+          return (
+            <div key={w.id} className="py-2.5 border-b border-slate-100 last:border-0">
+              <div className="flex items-center justify-between mb-1.5">
+                <div>
+                  <div className="font-medium text-slate-800">{w.name}</div>
+                  <div className="text-xs text-slate-500">{w.trade}</div>
+                </div>
+                {tHrs ? (
+                  <span className="text-[11px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full"><Mono>{tHrs}h</Mono> today</span>
+                ) : inT ? (
+                  <span className="text-[11px] bg-amber-50 text-amber-700 px-2 py-0.5 rounded-full">on site</span>
+                ) : (
+                  <span className="text-[11px] text-slate-400">not yet in</span>
+                )}
+              </div>
+              {/* both-session summary */}
+              <div className="flex gap-3 text-[10px] text-slate-400 mb-1.5 font-mono">
+                <span>AM {hhmm(r.amInTime)}–{hhmm(r.amOutTime)}</span>
+                <span>PM {hhmm(r.pmInTime)}–{hhmm(r.pmOutTime)}</span>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <ClockBox label="Time in" who={w.name} site={site}
+                  time={r[key(session, "in", "Time")]} photo={r[key(session, "in", "Photo")]} inside={r[key(session, "in", "Inside")]}
+                  onPhoto={(p) => clock(w, session, "in", p)} />
+                <ClockBox label="Time out" who={w.name} site={site}
+                  time={r[key(session, "out", "Time")]} photo={r[key(session, "out", "Photo")]} inside={r[key(session, "out", "Inside")]}
+                  onPhoto={(p) => clock(w, session, "out", p)} disabled={!r[key(session, "in", "Time")]} />
+              </div>
+            </div>
+          );
+        })}
+      </Card>
+      <p className="text-xs text-slate-500 flex items-center gap-1">
+        <MapPin size={13} /> Morning and afternoon are logged separately; each punch takes the worker's live photo and checks the geofence ({site.radius} m).
+      </p>
+    </div>
+  );
+}
+
+/* ----------------------------- Checker: Delivery ----------------------------- */
+function Delivery({ siteId, setSiteId, push, toast }) {
+  const site = SITES.find((s) => s.id === siteId);
+  const [f, setF] = useState({ material: "", supplier: SUPPLIERS[0], qty: "", unit: "bags", drNo: "", plate: "", status: "Accepted", remarks: "" });
+  const [photo, setPhoto] = useState(null);
+  const set = (k, v) => setF((s) => ({ ...s, [k]: v }));
+  const save = () => {
+    if (!f.material || !f.qty) return toast("Add material and quantity");
+    push({ id: uid(), siteId, ...f, photo, time: new Date().toISOString() });
+    setF({ material: "", supplier: SUPPLIERS[0], qty: "", unit: "bags", drNo: "", plate: "", status: "Accepted", remarks: "" });
+    setPhoto(null);
+    toast("Delivery recorded");
+  };
+  return (
+    <div>
+      <SiteSelect value={siteId} onChange={setSiteId} />
+      <Card className="p-4 mb-4">
+        <Field label="Material"><input className={inputCls} value={f.material} onChange={(e) => set("material", e.target.value)} placeholder="e.g. Portland Cement" /></Field>
+        <Field label="Supplier">
+          <select className={inputCls} value={f.supplier} onChange={(e) => set("supplier", e.target.value)}>
+            {SUPPLIERS.map((s) => <option key={s}>{s}</option>)}
+          </select>
+        </Field>
+        <div className="grid grid-cols-2 gap-2">
+          <Field label="Quantity"><input type="number" className={inputCls} value={f.qty} onChange={(e) => set("qty", e.target.value)} /></Field>
+          <Field label="Unit">
+            <select className={inputCls} value={f.unit} onChange={(e) => set("unit", e.target.value)}>{UNITS.map((u) => <option key={u}>{u}</option>)}</select>
+          </Field>
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <Field label="DR number"><input className={inputCls} value={f.drNo} onChange={(e) => set("drNo", e.target.value)} placeholder="DR-00000" /></Field>
+          <Field label="Vehicle / plate"><input className={inputCls} value={f.plate} onChange={(e) => set("plate", e.target.value)} placeholder="ABC-1234" /></Field>
+        </div>
+        <Field label="Status">
+          <select className={inputCls} value={f.status} onChange={(e) => set("status", e.target.value)}>
+            <option>Accepted</option><option>Rejected</option><option>Short delivery</option>
+          </select>
+        </Field>
+        <Field label="Remarks"><input className={inputCls} value={f.remarks} onChange={(e) => set("remarks", e.target.value)} /></Field>
+        <div className="flex items-center gap-3">
+          <CaptureButton site={site} onPhoto={setPhoto} label="Photo of DR / materials" title="Delivery — DR / materials" />
+          {photo && <img src={photo.dataUrl} alt="proof" className="h-14 w-14 object-cover rounded-md border border-slate-200" />}
+        </div>
+      </Card>
+      <Btn onClick={save} className="w-full">Save delivery</Btn>
+    </div>
+  );
+}
+
+/* ----------------------------- Checker: Daily status ----------------------------- */
+function DailyStatus({ siteId, setSiteId, push, toast }) {
+  const site = SITES.find((s) => s.id === siteId);
+  const [f, setF] = useState({ weather: "Sunny", manpower: "", equipment: "", activities: "", issues: "" });
+  const [photo, setPhoto] = useState(null);
+  const set = (k, v) => setF((s) => ({ ...s, [k]: v }));
+  const save = () => {
+    push({ id: uid(), siteId, date: today(), ...f, photo, time: new Date().toISOString() });
+    setF({ weather: "Sunny", manpower: "", equipment: "", activities: "", issues: "" });
+    setPhoto(null);
+    toast("Daily status submitted");
+  };
+  return (
+    <div>
+      <SiteSelect value={siteId} onChange={setSiteId} />
+      <Card className="p-4 mb-4">
+        <div className="grid grid-cols-2 gap-2">
+          <Field label="Weather">
+            <select className={inputCls} value={f.weather} onChange={(e) => set("weather", e.target.value)}>
+              <option>Sunny</option><option>Cloudy</option><option>Light rain</option><option>Heavy rain</option>
+            </select>
+          </Field>
+          <Field label="Manpower on site"><input type="number" className={inputCls} value={f.manpower} onChange={(e) => set("manpower", e.target.value)} /></Field>
+        </div>
+        <Field label="Equipment on site"><input className={inputCls} value={f.equipment} onChange={(e) => set("equipment", e.target.value)} placeholder="e.g. 1 backhoe, 1 mixer" /></Field>
+        <Field label="Activities today"><textarea className={inputCls} rows={2} value={f.activities} onChange={(e) => set("activities", e.target.value)} /></Field>
+        <Field label="Issues / delays"><textarea className={inputCls} rows={2} value={f.issues} onChange={(e) => set("issues", e.target.value)} /></Field>
+        <CaptureButton site={site} onPhoto={setPhoto} label="Site photo" title="Daily status — site photo" />
+        {photo && <img src={photo.dataUrl} alt="site" className="mt-2 h-20 rounded-md border border-slate-200" />}
+      </Card>
+      <Btn onClick={save} className="w-full">Submit daily status</Btn>
+    </div>
+  );
+}
+
+/* ----------------------------- Engineer: Site photos ----------------------------- */
+function SitePhotos({ siteId, setSiteId, photos, push, toast }) {
+  const site = SITES.find((s) => s.id === siteId);
+  const [caption, setCaption] = useState("");
+  const list = photos.filter((p) => p.siteId === siteId);
+  return (
+    <div>
+      <SiteSelect value={siteId} onChange={setSiteId} />
+      <Card className="p-4 mb-4">
+        <SectionLabel>Real-time capture</SectionLabel>
+        <Field label="Caption / activity tag"><input className={inputCls} value={caption} onChange={(e) => setCaption(e.target.value)} placeholder="e.g. Abutment A rebar" /></Field>
+        <CaptureButton site={site} label="Capture site photo" title="Site photo"
+          onPhoto={(p) => { push({ id: uid(), siteId, caption, ...p }); setCaption(""); toast("Photo captured & stamped"); }} />
+        <p className="text-xs text-slate-500 mt-2 flex items-center gap-1">
+          <ShieldCheck size={13} className="text-emerald-600" /> GPS, time & site are burned into the image — live camera only.
+        </p>
+      </Card>
+      {list.length === 0 ? (
+        <p className="text-sm text-slate-500 text-center py-6">No photos yet. Capture one to see the stamped result.</p>
+      ) : (
+        <div className="grid grid-cols-2 gap-3">
+          {list.map((p) => (
+            <div key={p.id} className="rounded-lg overflow-hidden border border-slate-200 bg-white">
+              <img src={p.dataUrl} alt={p.caption} className="w-full h-32 object-cover" />
+              <div className="p-2">
+                <div className="text-xs font-medium text-slate-700 truncate">{p.caption || "Untagged"}</div>
+                <Mono className="text-[10px] text-slate-500 block">{p.lat.toFixed(4)}, {p.lng.toFixed(4)}</Mono>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ----------------------------- Engineer: Logbook ----------------------------- */
+function Logbook({ siteId, setSiteId, entries, push, toast }) {
+  const blank = { weather: "Sunny", manpower: "", equipment: "", activities: "", materials: "", instructions: "", safety: "" };
+  const [f, setF] = useState(blank);
+  const [visitors, setVisitors] = useState([]);
+  const [vis, setVis] = useState({ name: "", affiliation: "", purpose: "" });
+  const set = (k, v) => setF((s) => ({ ...s, [k]: v }));
+  const setV = (k, v) => setVis((s) => ({ ...s, [k]: v }));
+  const list = entries.filter((e) => e.siteId === siteId);
+
+  const addVisitor = () => {
+    if (!vis.name) return toast("Add the visitor's name");
+    setVisitors((a) => [...a, { ...vis, id: uid(), time: new Date().toISOString() }]);
+    setVis({ name: "", affiliation: "", purpose: "" });
+  };
+  const submit = () => {
+    if (!f.activities) return toast("Add the day's activities");
+    push({ id: uid(), siteId, date: today(), ...f, visitors, submittedAt: new Date().toISOString() });
+    setF(blank); setVisitors([]);
+    toast("Logbook entry locked");
+  };
+
+  return (
+    <div>
+      <SiteSelect value={siteId} onChange={setSiteId} />
+      <Card className="p-4 mb-4">
+        <SectionLabel>New entry — {today()}</SectionLabel>
+        <div className="grid grid-cols-2 gap-2">
+          <Field label="Weather">
+            <select className={inputCls} value={f.weather} onChange={(e) => set("weather", e.target.value)}>
+              <option>Sunny</option><option>Cloudy</option><option>Light rain</option><option>Heavy rain</option>
+            </select>
+          </Field>
+          <Field label="Manpower"><input type="number" className={inputCls} value={f.manpower} onChange={(e) => set("manpower", e.target.value)} /></Field>
+        </div>
+        <Field label="Equipment deployed"><input className={inputCls} value={f.equipment} onChange={(e) => set("equipment", e.target.value)} /></Field>
+        <Field label="Activities"><textarea className={inputCls} rows={2} value={f.activities} onChange={(e) => set("activities", e.target.value)} /></Field>
+        <Field label="Materials received / used"><input className={inputCls} value={f.materials} onChange={(e) => set("materials", e.target.value)} /></Field>
+
+        {/* Visitors */}
+        <div className="mb-3">
+          <div className="text-sm font-medium text-slate-700 mb-1 flex items-center gap-1"><Users size={14} /> Visitors</div>
+          {visitors.map((v) => (
+            <div key={v.id} className="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 mb-1.5">
+              <div className="text-sm">
+                <span className="font-medium text-slate-800">{v.name}</span>
+                <span className="text-xs text-slate-500"> — {v.affiliation || "—"}{v.purpose ? ` · ${v.purpose}` : ""}</span>
+              </div>
+              <button onClick={() => setVisitors((a) => a.filter((x) => x.id !== v.id))} className="text-slate-400 hover:text-rose-500"><X size={14} /></button>
+            </div>
+          ))}
+          <div className="grid grid-cols-3 gap-1.5">
+            <input className={inputCls} placeholder="Name" value={vis.name} onChange={(e) => setV("name", e.target.value)} />
+            <input className={inputCls} placeholder="Affiliation" value={vis.affiliation} onChange={(e) => setV("affiliation", e.target.value)} />
+            <input className={inputCls} placeholder="Purpose" value={vis.purpose} onChange={(e) => setV("purpose", e.target.value)} />
+          </div>
+          <Btn variant="ghost" onClick={addVisitor} className="w-full mt-1.5 inline-flex items-center justify-center gap-1"><Plus size={14} /> Add visitor</Btn>
+        </div>
+
+        <Field label="Instructions issued / received"><textarea className={inputCls} rows={2} value={f.instructions} onChange={(e) => set("instructions", e.target.value)} placeholder="e.g. PE instructed to recheck formworks alignment before pour" /></Field>
+        <Field label="Safety observations"><input className={inputCls} value={f.safety} onChange={(e) => set("safety", e.target.value)} placeholder="e.g. all workers in PPE" /></Field>
+        <Btn onClick={submit} className="w-full inline-flex items-center justify-center gap-2"><Lock size={15} /> Submit & lock entry</Btn>
+      </Card>
+
+      <SectionLabel>Logbook ({list.length})</SectionLabel>
+      {list.map((e) => (
+        <Card key={e.id} className="p-3 mb-2">
+          <div className="flex items-center justify-between">
+            <Mono className="text-sm font-semibold">{e.date}</Mono>
+            <span className="inline-flex items-center gap-1 text-[11px] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+              <Lock size={11} /> locked
+            </span>
+          </div>
+          <div className="text-sm text-slate-700 mt-1">{e.activities}</div>
+          <div className="text-xs text-slate-500 mt-1">{e.weather} · {e.manpower || 0} workers · {e.equipment || "no equipment logged"}</div>
+          {e.materials && <div className="text-xs text-slate-500 mt-0.5"><span className="text-slate-400">Materials:</span> {e.materials}</div>}
+          {e.visitors && e.visitors.length > 0 && (
+            <div className="text-xs text-slate-600 mt-1 flex items-start gap-1">
+              <Users size={12} className="mt-0.5 text-slate-400" />
+              <span>{e.visitors.map((v) => `${v.name}${v.affiliation ? " (" + v.affiliation + ")" : ""}`).join(", ")}</span>
+            </div>
+          )}
+          {e.instructions && (
+            <div className="text-xs text-slate-700 mt-1 bg-amber-50 border border-amber-100 rounded px-2 py-1">
+              <span className="text-amber-700 font-medium">Instructions:</span> {e.instructions}
+            </div>
+          )}
+          {e.safety && <div className="text-[11px] text-emerald-700 mt-1"><ShieldCheck size={11} className="inline -mt-0.5" /> {e.safety}</div>}
+        </Card>
+      ))}
+    </div>
+  );
+}
+
+/* ----------------------------- Engineer: Progress report ----------------------------- */
+function Progress({ siteId, setSiteId, reports, push, toast }) {
+  const items = BOQ.filter((b) => b.siteId === siteId);
+  const [lines, setLines] = useState([]);
+  const [draft, setDraft] = useState({ boqId: items[0] ? items[0].id : "", desc: "", qty: "" });
+  const set = (k, v) => setDraft((d) => ({ ...d, [k]: v }));
+
+  const cumulative = useMemo(() => {
+    const map = {};
+    reports.filter((r) => r.siteId === siteId).forEach((r) => r.lines.forEach((l) => { map[l.boqId] = (map[l.boqId] || 0) + Number(l.qty || 0); }));
+    return map;
+  }, [reports, siteId]);
+
+  const addLine = () => {
+    if (!draft.boqId || !draft.qty) return toast("Pick an item and quantity");
+    setLines((l) => [...l, { ...draft, id: uid() }]);
+    setDraft({ boqId: items[0] ? items[0].id : "", desc: "", qty: "" });
+  };
+  const submit = () => {
+    if (lines.length === 0) return toast("Add at least one activity line");
+    push({ id: uid(), siteId, date: today(), lines, by: "Project Engineer" });
+    setLines([]);
+    toast("Progress report submitted");
+  };
+
+  return (
+    <div>
+      <SiteSelect value={siteId} onChange={(v) => { setSiteId(v); setLines([]); const it = BOQ.filter((b) => b.siteId === v); setDraft({ boqId: it[0] ? it[0].id : "", desc: "", qty: "" }); }} />
+      <Card className="p-4 mb-4">
+        <SectionLabel>Add activity — description + quantity</SectionLabel>
+        <Field label="Pay item (BOQ)">
+          <select className={inputCls} value={draft.boqId} onChange={(e) => set("boqId", e.target.value)}>
+            {items.map((b) => <option key={b.id} value={b.id}>{b.item} ({b.unit})</option>)}
+          </select>
+        </Field>
+        <Field label="Description of work done"><input className={inputCls} value={draft.desc} onChange={(e) => set("desc", e.target.value)} placeholder="e.g. Poured abutment A footing" /></Field>
+        <Field label="Quantity"><input type="number" className={inputCls} value={draft.qty} onChange={(e) => set("qty", e.target.value)} /></Field>
+        <Btn variant="ghost" onClick={addLine} className="w-full">+ Add line</Btn>
+
+        {lines.length > 0 && (
+          <div className="mt-3 border-t border-slate-100 pt-3">
+            {lines.map((l) => {
+              const b = BOQ.find((x) => x.id === l.boqId);
+              return (
+                <div key={l.id} className="flex justify-between text-sm py-1">
+                  <span className="text-slate-700">{b.item}</span>
+                  <Mono>{l.qty} {b.unit}</Mono>
+                </div>
+              );
+            })}
+            <Btn onClick={submit} className="w-full mt-2">Submit progress report</Btn>
+          </div>
+        )}
+      </Card>
+
+      <SectionLabel>Cumulative accomplishment</SectionLabel>
+      {items.map((b) => {
+        const done = cumulative[b.id] || 0;
+        const pct = Math.min(100, Math.round((done / b.contractQty) * 100));
+        return (
+          <Card key={b.id} className="p-3 mb-2">
+            <div className="flex justify-between text-sm">
+              <span className="font-medium text-slate-800">{b.item}</span>
+              <Mono className="text-slate-600">{done} / {b.contractQty} {b.unit}</Mono>
+            </div>
+            <div className="h-2 bg-slate-100 rounded-full mt-2 overflow-hidden">
+              <div className="h-full bg-amber-500 rounded-full" style={{ width: `${pct}%` }} />
+            </div>
+            <div className="text-right text-xs text-slate-500 mt-1"><Mono>{pct}%</Mono></div>
+          </Card>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ----------------------------- Head office: Dashboard ----------------------------- */
+function Dashboard({ data }) {
+  const { attendance, deliveries, photos, reports } = data;
+  const todayStr = today();
+  const [siteFilter, setSiteFilter] = useState("all");
+  const [view, setView] = useState("overview");
+  const [delStatus, setDelStatus] = useState("all");
+
+  const inSite = (sid) => siteFilter === "all" || sid === siteFilter;
+  const att = attendance.filter((a) => inSite(a.siteId));
+  const dels = deliveries.filter((d) => inSite(d.siteId) && (delStatus === "all" || d.status === delStatus));
+  const pics = photos.filter((p) => inSite(p.siteId));
+  const boq = BOQ.filter((b) => inSite(b.siteId));
+  const reps = reports.filter((r) => inSite(r.siteId));
+  const siteName = (id) => { const s = SITES.find((x) => x.id === id); return s ? s.name : id; };
+  const cumFor = (bid) => reps.reduce((n, r) => n + r.lines.filter((l) => l.boqId === bid).reduce((x, l) => x + Number(l.qty || 0), 0), 0);
+
+  const timedIn = att.filter((a) => a.date === todayStr && (a.amInTime || a.pmInTime)).length;
+  const onSite = att.filter((a) => a.date === todayStr && ((a.amInTime && !a.amOutTime) || (a.pmInTime && !a.pmOutTime))).length;
+  const delToday = deliveries.filter((d) => inSite(d.siteId) && (d.time || "").slice(0, 10) === todayStr).length;
+  const avgPct = boq.length ? Math.round(boq.reduce((s, b) => s + Math.min(100, cumFor(b.id) / b.contractQty * 100), 0) / boq.length) : 0;
+
+  const stat = [
+    { icon: HardHat, label: "Timed in today", value: timedIn },
+    { icon: ClipboardCheck, label: "Still on site", value: onSite },
+    { icon: Truck, label: "Deliveries today", value: delToday },
+    { icon: BarChart3, label: "Avg progress", value: `${avgPct}%` },
+  ];
+  const VIEWS = [["overview", "Overview"], ["attendance", "Attendance"], ["deliveries", "Deliveries"], ["progress", "Progress"], ["photos", "Photos"]];
+
+  const AccomplishmentList = ({ accent }) => (
+    <>
+      {boq.length === 0 && <p className="text-sm text-slate-500 py-4 text-center">No pay items for this site.</p>}
+      {boq.map((b) => {
+        const done = cumFor(b.id);
+        const pct = Math.min(100, Math.round((done / b.contractQty) * 100));
+        return (
+          <Card key={b.id} className="p-3 mb-2">
+            <div className="flex justify-between text-sm">
+              <span className="font-medium text-slate-800">{b.item}</span>
+              <span className="text-xs text-slate-400">{siteName(b.siteId)}</span>
+            </div>
+            <div className="h-2 bg-slate-100 rounded-full mt-2 overflow-hidden">
+              <div className={`h-full ${accent} rounded-full`} style={{ width: `${pct}%` }} />
+            </div>
+            <div className="flex justify-between text-xs text-slate-500 mt-1">
+              <Mono>{done} / {b.contractQty} {b.unit}</Mono><Mono>{pct}%</Mono>
+            </div>
+          </Card>
+        );
+      })}
+    </>
+  );
+
+  return (
+    <div>
+      {/* filter bar */}
+      <Card className="p-3 mb-3">
+        <div className="flex items-center gap-2 mb-2">
+          <MapPin size={15} className="text-amber-500" />
+          <select className={inputCls} value={siteFilter} onChange={(e) => setSiteFilter(e.target.value)}>
+            <option value="all">All sites</option>
+            {SITES.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+          </select>
+        </div>
+        <div className="flex gap-1 overflow-x-auto">
+          {VIEWS.map(([k, lbl]) => (
+            <button key={k} onClick={() => setView(k)}
+              className={`px-3 py-1.5 rounded-md text-xs whitespace-nowrap transition-colors ${view === k ? "bg-slate-900 text-white font-semibold" : "bg-slate-100 text-slate-600"}`}>
+              {lbl}
+            </button>
+          ))}
+        </div>
+      </Card>
+
+      {view === "overview" && (
+        <>
+          <div className="grid grid-cols-2 gap-3 mb-4">
+            {stat.map((s, i) => (
+              <Card key={i} className="p-3">
+                <s.icon size={18} className="text-amber-500 mb-1" />
+                <div className="text-2xl font-bold text-slate-900 font-mono">{s.value}</div>
+                <div className="text-xs text-slate-500">{s.label}</div>
+              </Card>
+            ))}
+          </div>
+          <SectionLabel>Accomplishment by pay item</SectionLabel>
+          <AccomplishmentList accent="bg-emerald-500" />
+        </>
+      )}
+
+      {view === "attendance" && (
+        <>
+          <SectionLabel>Attendance{siteFilter !== "all" ? ` — ${siteName(siteFilter)}` : ""}</SectionLabel>
+          {att.length === 0 && <p className="text-sm text-slate-500 py-4 text-center">No attendance records.</p>}
+          {att.map((a) => {
+            const amH = Number(workedHrs(a.amInTime, a.amOutTime)) || 0;
+            const pmH = Number(workedHrs(a.pmInTime, a.pmOutTime)) || 0;
+            const tot = (amH + pmH) > 0 ? (amH + pmH).toFixed(1) : null;
+            const flagged = [a.amInInside, a.amOutInside, a.pmInInside, a.pmOutInside].some((v) => v === false);
+            return (
+              <Card key={a.id} className="p-3 mb-2">
+                <div className="flex justify-between items-center">
+                  <div>
+                    <div className="text-sm font-medium text-slate-800">{a.name}</div>
+                    <div className="text-xs text-slate-400">{siteName(a.siteId)} · {a.date}</div>
+                  </div>
+                  <div className="text-right">
+                    <Mono className="text-[11px] text-slate-700 block">AM {hhmm(a.amInTime)}–{hhmm(a.amOutTime)}</Mono>
+                    <Mono className="text-[11px] text-slate-700 block">PM {hhmm(a.pmInTime)}–{hhmm(a.pmOutTime)}</Mono>
+                    <div className="text-xs text-slate-500">{tot ? `${tot}h total` : "on site"}</div>
+                  </div>
+                </div>
+                {flagged && (
+                  <div className="mt-1 text-[11px] text-rose-600 flex items-center gap-1"><AlertTriangle size={12} /> punch outside geofence</div>
+                )}
+              </Card>
+            );
+          })}
+        </>
+      )}
+
+      {view === "deliveries" && (
+        <>
+          <div className="flex gap-1 mb-2 overflow-x-auto">
+            {["all", "Accepted", "Rejected", "Short delivery"].map((s) => (
+              <button key={s} onClick={() => setDelStatus(s)}
+                className={`px-3 py-1 rounded-full text-xs whitespace-nowrap ${delStatus === s ? "bg-amber-500 text-slate-900 font-semibold" : "bg-slate-100 text-slate-600"}`}>
+                {s === "all" ? "All" : s}
+              </button>
+            ))}
+          </div>
+          {dels.length === 0 && <p className="text-sm text-slate-500 py-4 text-center">No deliveries match.</p>}
+          {dels.slice().reverse().map((d) => (
+            <Card key={d.id} className="p-3 mb-2">
+              <div className="flex justify-between items-start">
+                <div className="flex gap-2">
+                  {d.photo && <img src={d.photo.dataUrl || d.photo} alt="dr" className="h-10 w-10 rounded-md object-cover border border-slate-200" />}
+                  <div>
+                    <div className="text-sm font-medium text-slate-800">{d.material}</div>
+                    <div className="text-xs text-slate-500"><Mono>{d.qty} {d.unit}</Mono> · {d.supplier}</div>
+                    <div className="text-[11px] text-slate-400">{siteName(d.siteId)} · DR {d.drNo || "—"} · {d.plate || "—"}</div>
+                  </div>
+                </div>
+                <span className={`text-xs px-2 py-0.5 rounded-full ${d.status === "Accepted" ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700"}`}>{d.status}</span>
+              </div>
+            </Card>
+          ))}
+        </>
+      )}
+
+      {view === "progress" && (
+        <>
+          <SectionLabel>Accomplishment by pay item</SectionLabel>
+          <AccomplishmentList accent="bg-amber-500" />
+          <SectionLabel>Recent reports</SectionLabel>
+          {reps.length === 0 && <p className="text-sm text-slate-500 py-4 text-center">No progress reports.</p>}
+          {reps.slice().reverse().map((r) => (
+            <Card key={r.id} className="p-3 mb-2">
+              <div className="flex justify-between text-sm">
+                <Mono className="font-semibold">{r.date}</Mono>
+                <span className="text-xs text-slate-400">{siteName(r.siteId)}</span>
+              </div>
+              <div className="text-xs text-slate-500 mt-1">{r.lines.length} activity line(s) · by {r.by}</div>
+            </Card>
+          ))}
+        </>
+      )}
+
+      {view === "photos" && (
+        <>
+          <SectionLabel>Photos{siteFilter !== "all" ? ` — ${siteName(siteFilter)}` : ""} ({pics.length})</SectionLabel>
+          {pics.length === 0 ? (
+            <p className="text-sm text-slate-500 py-4 text-center">No photos captured yet.</p>
+          ) : (
+            <div className="grid grid-cols-2 gap-3">
+              {pics.slice().reverse().map((p) => (
+                <div key={p.id} className="rounded-lg overflow-hidden border border-slate-200 bg-white">
+                  <img src={p.dataUrl} alt={p.caption} className="w-full h-28 object-cover" />
+                  <div className="p-2">
+                    <div className="text-xs font-medium text-slate-700 truncate">{p.caption || "Untagged"}</div>
+                    <div className="text-[10px] text-slate-400">{siteName(p.siteId)}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+/* ----------------------------- Instructions (two-way) ----------------------------- */
+const ROLE_LABEL = { checker: "Site Checker", engineer: "Project Engineer", office: "Head Office" };
+
+function InstructionsPanel({ role, siteId, instructions, onSend, onAck, toast }) {
+  const canSend = role === "engineer" || role === "office";
+  const [to, setTo] = useState("checker");
+  const [toSite, setToSite] = useState(siteId || "all");
+  const [priority, setPriority] = useState("Normal");
+  const [text, setText] = useState("");
+
+  const send = () => {
+    if (!text.trim()) return toast("Type an instruction first");
+    const toRoles = to === "both" ? ["checker", "engineer"] : [to];
+    onSend({ id: uid(), fromRole: role, toRoles, siteId: toSite, text: text.trim(), priority, createdAt: new Date().toISOString(), acks: {} });
+    setText("");
+    toast("Instruction sent");
+  };
+
+  const inbox = instructions.filter((m) => {
+    if (role === "office") return true;
+    if (!m.toRoles.includes(role)) return false;
+    if (role === "checker") return m.siteId === "all" || m.siteId === siteId;
+    return true;
+  }).slice().reverse();
+
+  return (
+    <div>
+      {canSend && (
+        <Card className="p-4 mb-4">
+          <SectionLabel>Send instruction</SectionLabel>
+          <div className="grid grid-cols-2 gap-2">
+            <Field label="To">
+              <select className={inputCls} value={to} onChange={(e) => setTo(e.target.value)}>
+                <option value="checker">Site Checker</option>
+                <option value="engineer">Project Engineer</option>
+                <option value="both">Both</option>
+              </select>
+            </Field>
+            <Field label="Site">
+              <select className={inputCls} value={toSite} onChange={(e) => setToSite(e.target.value)}>
+                <option value="all">All sites</option>
+                {SITES.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+              </select>
+            </Field>
+          </div>
+          <Field label="Priority">
+            <select className={inputCls} value={priority} onChange={(e) => setPriority(e.target.value)}>
+              <option>Normal</option><option>Urgent</option>
+            </select>
+          </Field>
+          <Field label="Instruction">
+            <textarea className={inputCls} rows={2} value={text} onChange={(e) => setText(e.target.value)} placeholder="e.g. Stop pour until rebar is inspected" />
+          </Field>
+          <Btn onClick={send} className="w-full inline-flex items-center justify-center gap-2"><Send size={15} /> Send instruction</Btn>
+        </Card>
+      )}
+
+      <SectionLabel>{role === "office" ? "All instructions" : "Inbox"} ({inbox.length})</SectionLabel>
+      {inbox.length === 0 && <p className="text-sm text-slate-500 text-center py-4">No instructions{role === "office" ? "" : " for you"} yet.</p>}
+      {inbox.map((m) => {
+        const mine = role !== "office" && m.toRoles.includes(role);
+        const acked = m.acks && m.acks[role];
+        const site = SITES.find((s) => s.id === m.siteId);
+        return (
+          <Card key={m.id} className={`p-3 mb-2 ${m.priority === "Urgent" ? "border-l-4 border-l-rose-500" : ""}`}>
+            <div className="flex items-center justify-between mb-1">
+              <div className="flex items-center gap-1.5 text-xs">
+                <span className="font-semibold text-slate-700">{ROLE_LABEL[m.fromRole]}</span>
+                <ChevronRight size={12} className="text-slate-300" />
+                <span className="text-slate-500">{m.toRoles.map((r) => ROLE_LABEL[r]).join(" & ")}</span>
+              </div>
+              {m.priority === "Urgent" && <span className="text-[10px] bg-rose-50 text-rose-700 px-2 py-0.5 rounded-full flex items-center gap-1"><AlertTriangle size={10} /> Urgent</span>}
+            </div>
+            <div className="text-sm text-slate-800">{m.text}</div>
+            <div className="flex items-center justify-between mt-2">
+              <span className="text-[11px] text-slate-400">{site ? site.name : "All sites"} · {fmtTime(m.createdAt)}</span>
+              {mine ? (
+                acked ? (
+                  <span className="text-[11px] text-emerald-600 flex items-center gap-1"><Check size={12} /> acknowledged</span>
+                ) : (
+                  <Btn variant="ghost" onClick={() => { onAck(m.id, role); toast("Acknowledged"); }} className="py-1 px-3 text-xs">Acknowledge</Btn>
+                )
+              ) : (
+                <span className="text-[11px] text-slate-400">
+                  {m.toRoles.filter((r) => m.acks && m.acks[r]).length}/{m.toRoles.length} acknowledged
+                </span>
+              )}
+            </div>
+          </Card>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ----------------------------- App shell ----------------------------- */
+function App() {
+  const [role, setRole] = useState("checker");
+  const [tab, setTab] = useState("att");
+  const [siteId, setSiteId] = useState("s1");
+  const [toastMsg, setToastMsg] = useState("");
+  const toast = (m) => { setToastMsg(m); setTimeout(() => setToastMsg(""), 2200); };
+
+  // in-memory "database" (production: cloud API + DB + offline sync)
+  // attendance: one record per worker per day, with photo + time at IN and OUT
+  const seedIn = new Date(today() + "T08:02:00").toISOString();
+  const [attendance, setAttendance] = useState([
+    { id: uid(), siteId: "s1", workerId: "w1", name: "Mang Tonio", trade: "Foreman", date: today(), amInTime: seedIn, amInInside: true },
+    { id: uid(), siteId: "s1", workerId: "w2", name: "Jun Reyes", trade: "Mason", date: today(), amInTime: seedIn, amInInside: true },
+    { id: uid(), siteId: "s1", workerId: "w3", name: "Ariel Cruz", trade: "Steelman", date: today(), amInTime: seedIn, amInInside: true },
+  ]);
+  const upsertAttendance = (w, patch) => setAttendance((arr) => {
+    const i = arr.findIndex((r) => r.workerId === w.id && r.date === today() && r.siteId === siteId);
+    if (i === -1) return [...arr, { id: uid(), siteId, workerId: w.id, name: w.name, trade: w.trade, date: today(), ...patch }];
+    const copy = [...arr]; copy[i] = { ...copy[i], ...patch }; return copy;
+  });
+  const [deliveries, setDeliveries] = useState([
+    { id: uid(), siteId: "s1", material: "Portland Cement", supplier: "Concrete Solutions Inc.", qty: "120", unit: "bags", drNo: "DR-22418", plate: "NCK-1123", status: "Accepted", remarks: "", time: new Date().toISOString() },
+    { id: uid(), siteId: "s1", material: "Deformed Bars 16mm", supplier: "Steel Center Camarines", qty: "4.2", unit: "tons", drNo: "DR-99812", plate: "CAM-7745", status: "Accepted", remarks: "", time: new Date().toISOString() },
+  ]);
+  const [statuses, setStatuses] = useState([]);
+  const [photos, setPhotos] = useState([]);
+  const [logbook, setLogbook] = useState([]);
+  const [reports, setReports] = useState([
+    { id: uid(), siteId: "s1", date: today(), by: "Project Engineer", lines: [
+      { id: uid(), boqId: "b1", desc: "Excavation abutment A & B", qty: "520" },
+      { id: uid(), boqId: "b2", desc: "Footing concrete pour", qty: "180" },
+      { id: uid(), boqId: "b3", desc: "Rebar fabrication", qty: "16000" },
+      { id: uid(), boqId: "b4", desc: "Formworks footing", qty: "600" },
+    ] },
+  ]);
+  const [instructions, setInstructions] = useState([
+    { id: uid(), fromRole: "office", toRoles: ["engineer", "checker"], siteId: "s1", priority: "Urgent",
+      text: "Submit this week's accomplishment photos before Friday cutoff.", createdAt: new Date(Date.now() - 5400000).toISOString(), acks: {} },
+    { id: uid(), fromRole: "engineer", toRoles: ["checker"], siteId: "s1", priority: "Normal",
+      text: "Recheck cement delivery count vs. DR before accepting.", createdAt: new Date(Date.now() - 3600000).toISOString(), acks: {} },
+  ]);
+  const sendInstruction = (m) => setInstructions((a) => [...a, m]);
+  const ackInstruction = (id, r) => setInstructions((a) => a.map((m) => m.id === id ? { ...m, acks: { ...m.acks, [r]: new Date().toISOString() } } : m));
+
+  const ROLES = [
+    { k: "checker", label: "Site Checker", icon: HardHat, tabs: [["att", "Attendance", ClipboardCheck], ["del", "Deliveries", Truck], ["sta", "Daily status", FileText], ["inst", "Instructions", MessageSquare]] },
+    { k: "engineer", label: "Project Engineer", icon: Building2, tabs: [["pho", "Site photos", Camera], ["log", "Logbook", BookLock], ["prg", "Progress", BarChart3], ["inst", "Instructions", MessageSquare]] },
+    { k: "office", label: "Head Office", icon: BarChart3, tabs: [["dash", "Dashboard", BarChart3], ["inst", "Instructions", MessageSquare]] },
+  ];
+  const active = ROLES.find((r) => r.k === role);
+  const switchRole = (k) => { setRole(k); setTab(ROLES.find((r) => r.k === k).tabs[0][0]); };
+
+  return (
+    <div className="min-h-screen bg-slate-100 text-slate-900" style={{ fontFamily: "Arial, Helvetica, sans-serif" }}>
+      {/* top bar */}
+      <div className="text-white" style={{ background: "linear-gradient(135deg,#1f5fae 0%,#163a6b 100%)" }}>
+        <div className="max-w-xl mx-auto px-4 py-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <div className="bg-white rounded-lg p-1 flex items-center justify-center"><Logo size={30} /></div>
+              <div>
+                <div className="text-base font-extrabold leading-none tracking-tight">F-OPS</div>
+                <div className="text-[10px] text-blue-100 leading-tight mt-0.5">Construction Field Operations</div>
+              </div>
+            </div>
+            <span className="text-[10px] text-blue-200">IAFCS / PCS</span>
+          </div>
+          {/* role switcher */}
+          <div className="flex gap-1 mt-3 bg-white/10 p-1 rounded-lg">
+            {ROLES.map((r) => (
+              <button key={r.k} onClick={() => switchRole(r.k)}
+                className={`flex-1 flex items-center justify-center gap-1 text-xs py-1.5 rounded-md transition-colors ${role === r.k ? "bg-amber-500 text-slate-900 font-semibold" : "text-blue-50"}`}>
+                <r.icon size={13} /> {r.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* tabs */}
+      <div className="max-w-xl mx-auto px-4 pt-3">
+        <div className="flex gap-1 border-b border-slate-200 overflow-x-auto">
+          {active.tabs.map(([k, label, Icon]) => (
+            <button key={k} onClick={() => setTab(k)}
+              className={`flex items-center gap-1 px-3 py-2 text-sm border-b-2 -mb-px transition-colors whitespace-nowrap ${tab === k ? "border-amber-500 text-slate-900 font-semibold" : "border-transparent text-slate-500"}`}>
+              <Icon size={15} /> {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* screens */}
+      <div className="max-w-xl mx-auto px-4 py-4 pb-24">
+        {tab === "att" && <Attendance siteId={siteId} setSiteId={setSiteId} toast={toast} records={attendance} upsert={upsertAttendance} />}
+        {tab === "del" && <Delivery siteId={siteId} setSiteId={setSiteId} toast={toast} push={(r) => setDeliveries((a) => [...a, r])} />}
+        {tab === "sta" && <DailyStatus siteId={siteId} setSiteId={setSiteId} toast={toast} push={(r) => setStatuses((a) => [...a, r])} />}
+        {tab === "pho" && <SitePhotos siteId={siteId} setSiteId={setSiteId} photos={photos} toast={toast} push={(r) => setPhotos((a) => [...a, r])} />}
+        {tab === "log" && <Logbook siteId={siteId} setSiteId={setSiteId} entries={logbook} toast={toast} push={(r) => setLogbook((a) => [...a, r])} />}
+        {tab === "prg" && <Progress siteId={siteId} setSiteId={setSiteId} reports={reports} toast={toast} push={(r) => setReports((a) => [...a, r])} />}
+        {tab === "dash" && <Dashboard data={{ attendance, deliveries, photos, reports }} />}
+        {tab === "inst" && <InstructionsPanel role={role} siteId={siteId} instructions={instructions} onSend={sendInstruction} onAck={ackInstruction} toast={toast} />}
+      </div>
+
+      <div className="fixed bottom-0 left-0 right-0 bg-amber-50 border-t border-amber-200 text-amber-900 text-[11px] text-center py-1.5 px-4">
+        <AlertTriangle size={11} className="inline mr-1 -mt-0.5" />
+        Prototype — data is in-memory and resets on reload. Production needs the cloud backend, offline sync & native apps per the platform RFP.
+      </div>
+
+      <Toast msg={toastMsg} />
+    </div>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App/>);
+
+</script>
+</body>
+</html>
